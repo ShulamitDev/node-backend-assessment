@@ -1,0 +1,37 @@
+version: '3.9'
+
+services:
+
+  # ── PostgreSQL ─────────────────────────────────────────────────────────────
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: assessment
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # pg_isready exits 0 only when the server is ready to accept connections
+      test: ["CMD-SHELL", "pg_isready -U postgres -d assessment"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ── Node.js app ────────────────────────────────────────────────────────────
+  app:
+    build: .
+    depends_on:
+      db:
+        # Compose holds the app container until `db` passes its healthcheck.
+        # This is the correct way to handle DB startup delay — no sleep hacks.
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/assessment
+    # Override the Dockerfile CMD: migrate first, then run the script.
+    # `prisma migrate deploy` applies any pending migrations from ./prisma/migrations/
+    # and is idempotent — safe to re-run if the migration was already applied.
+    command: sh -c "npx prisma migrate deploy && node src/main.js"
+
+volumes:
+  pgdata:

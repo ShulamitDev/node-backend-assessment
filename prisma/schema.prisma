@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum GameStatus {
+  Waiting
+  Live
+}
+
+enum ParticipantRole {
+  Player
+}
+
+// ---------------------------------------------------------------------------
+// Models
+// ---------------------------------------------------------------------------
+
+model User {
+  id           String            @id @default(uuid())
+  username     String            @unique
+  createdAt    DateTime          @default(now())
+  participants GameParticipant[]
+}
+
+model Game {
+  id           String            @id @default(uuid())
+  title        String
+  status       GameStatus        @default(Waiting)
+  createdAt    DateTime          @default(now())
+  participants GameParticipant[]
+}
+
+// Join table — owns the role and score for each (user, game) pair
+model GameParticipant {
+  id       String          @id @default(uuid())
+  userId   String
+  gameId   String
+  role     ParticipantRole @default(Player)
+  score    Int             @default(0)
+  joinedAt DateTime        @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+  game Game @relation(fields: [gameId], references: [id])
+
+  // A user can only appear once per game
+  @@unique([userId, gameId])
+}

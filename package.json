@@ -1,0 +1,22 @@
+{
+  "name": "node-backend-assessment",
+  "version": "1.0.0",
+  "description": "Node.js backend assessment — Prisma ORM, PostgreSQL, Docker",
+  "type": "module",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node src/main.js",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:push": "prisma db push"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.13.0"
+  },
+  "devDependencies": {
+    "prisma": "^5.13.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
